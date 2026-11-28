@@ -3,8 +3,17 @@
 ## Table of contents
 
 - [Unreleased](#unreleased)
+- [To 0.1.0](#to-010)
 
 ## Unreleased
+
+## To 0.1.0
+
+First release. Install it with:
+
+```bash
+composer require nowo-tech/correlation-contract
+```
 
 Nothing to upgrade from: this is the first release line.
 
