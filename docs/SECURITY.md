@@ -38,7 +38,7 @@ cannot be reflected into logs or responses through the message.
 
 ## Dependencies and update policy
 
-`require` is `php: >=8.2 <8.6` and nothing else. `symfony/messenger` is in `suggest` (and `require-dev` for the
+`require` is `php: >=8.2 <8.7` and nothing else. `symfony/messenger` is in `suggest` (and `require-dev` for the
 tests); `conflict: symfony/messenger <7.4`. Development tooling never ships: the archive excludes `tests/`,
 `.github/` and the tooling configs.
 

@@ -4,7 +4,7 @@
 composer require nowo-tech/correlation-contract
 ```
 
-Requirements: PHP 8.2 – 8.5. No other dependency: no Symfony, no PSR package.
+Requirements: PHP 8.2–8.6. No other dependency: no Symfony, no PSR package.
 
 `Messenger\CorrelationIdStamp` additionally needs `symfony/messenger` ^7.4 || ^8.0, which this package only suggests:
 

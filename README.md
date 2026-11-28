@@ -28,7 +28,7 @@ A consuming package never creates or propagates ids itself: when the host binds 
 composer require nowo-tech/correlation-contract
 ```
 
-PHP 8.2 – 8.5. For `Messenger\CorrelationIdStamp` also `symfony/messenger` ^7.4 || ^8.0 (in `suggest` only).
+PHP 8.2–8.6. For `Messenger\CorrelationIdStamp` also `symfony/messenger` ^7.4 || ^8.0 (in `suggest` only).
 
 ## Format
 
@@ -182,7 +182,7 @@ the format, the header names, the interface signatures, the constructor paramete
 
 ## Tests and coverage
 
-- Tests: PHPUnit (`tests/Unit`), CI on PHP 8.2–8.5
+- Tests: PHPUnit (`tests/Unit`), CI on PHP 8.2–8.6
 - PHP: 100% of lines and methods (gate `make test-coverage-100`, CI)
 - TS/JS: N/A
 - Python: N/A
