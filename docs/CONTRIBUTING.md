@@ -41,7 +41,7 @@ Without Docker, the same gates run with `composer install && composer qa`.
 - `composer igor` — Igor worker-state audit (REQ-CS-008).
 - `composer validate --strict` and `composer audit`.
 
-CI runs the tests on PHP 8.2–8.5 plus PHPStan and the style check; all must pass.
+CI runs the tests on PHP 8.2–8.6 plus PHPStan and the style check; all must pass.
 
 ## Backward compatibility
 
