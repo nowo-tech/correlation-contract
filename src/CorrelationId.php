@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use Stringable;
 
 use function bin2hex;
+use function is_string;
 use function preg_match;
 use function random_bytes;
 use function sprintf;
@@ -21,7 +22,8 @@ use function trim;
  *
  * Format: 1 to 64 characters out of `A-Z a-z 0-9 . _ : -` (see {@see self::PATTERN}). A W3C trace id (32 lowercase
  * hex), a UUID (36 characters) and a ULID (26 characters) all fit. The value is kept exactly as given: ids are
- * compared case-sensitively and never normalised.
+ * compared case-sensitively and never normalised. The format is made for headers and log lines: `.`, `..`, `-rf` and
+ * `123` are valid ids, so never use one as a file name, a path segment, a command argument or an array key.
  *
  * Immutable and stateless: safe to keep in a long-running worker.
  */
@@ -43,9 +45,26 @@ final readonly class CorrelationId implements Stringable
      */
     public function __construct(public string $value)
     {
-        if (preg_match(self::PATTERN, $value) !== 1) {
-            throw new InvalidArgumentException(sprintf('A correlation id is 1 to %d characters out of [A-Za-z0-9._:-]; got a %d-character string that does not match.', self::MAX_LENGTH, strlen($value)));
+        self::assertFormat($value);
+    }
+
+    /**
+     * Unserialization keeps the format too: the serialized form is unchanged and the value is checked like the
+     * constructor's.
+     *
+     * @param array<array-key, mixed> $data
+     *
+     * @throws InvalidArgumentException when the value is missing or does not match the format
+     */
+    public function __unserialize(array $data): void
+    {
+        $value = $data['value'] ?? null;
+        if (!is_string($value)) {
+            throw new InvalidArgumentException('A serialized correlation id must hold a string value.');
         }
+
+        self::assertFormat($value);
+        $this->value = $value;
     }
 
     /**
@@ -115,5 +134,15 @@ final readonly class CorrelationId implements Stringable
     public function equals(self $other): bool
     {
         return $this->value === $other->value;
+    }
+
+    /**
+     * @throws InvalidArgumentException when the value does not match the format
+     */
+    private static function assertFormat(string $value): void
+    {
+        if (preg_match(self::PATTERN, $value) !== 1) {
+            throw new InvalidArgumentException(sprintf('A correlation id is 1 to %d characters out of [A-Za-z0-9._:-]; got a %d-character string that does not match.', self::MAX_LENGTH, strlen($value)));
+        }
     }
 }

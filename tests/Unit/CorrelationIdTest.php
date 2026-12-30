@@ -10,7 +10,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+use function serialize;
+use function sprintf;
 use function str_repeat;
+use function strlen;
+use function unserialize;
 
 #[CoversClass(CorrelationId::class)]
 final class CorrelationIdTest extends TestCase
@@ -72,6 +76,43 @@ final class CorrelationIdTest extends TestCase
     public function testTryFromStringAcceptsNull(): void
     {
         self::assertNull(CorrelationId::tryFromString(null));
+    }
+
+    #[DataProvider('validIds')]
+    public function testSurvivesSerialization(string $value): void
+    {
+        $id = CorrelationId::fromString($value);
+
+        self::assertSame($this->payload(sprintf('s:5:"value";s:%d:"%s";', strlen($value), $value)), serialize($id), 'the serialized form of 0.1.0');
+        self::assertEquals($id, unserialize(serialize($id)));
+    }
+
+    #[DataProvider('invalidIds')]
+    public function testUnserializeRejectsAnythingElse(string $value): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A correlation id is 1 to 64 characters');
+
+        unserialize($this->payload(sprintf('s:5:"value";s:%d:"%s";', strlen($value), $value)));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function payloadsWithoutAString(): iterable
+    {
+        yield 'no property' => [''];
+        yield 'integer' => ['s:5:"value";i:123;'];
+        yield 'null' => ['s:5:"value";N;'];
+    }
+
+    #[DataProvider('payloadsWithoutAString')]
+    public function testUnserializeRejectsAPayloadWithoutAString(string $properties): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('must hold a string value');
+
+        unserialize($this->payload($properties));
     }
 
     public function testErrorMessageDoesNotEchoTheInput(): void
@@ -140,5 +181,10 @@ final class CorrelationIdTest extends TestCase
     public function testTraceparentRejectsInvalidHeaders(?string $header): void
     {
         self::assertNull(CorrelationId::tryFromTraceparent($header));
+    }
+
+    private function payload(string $properties): string
+    {
+        return sprintf('O:%d:"%s":%d:{%s}', strlen(CorrelationId::class), CorrelationId::class, $properties === '' ? 0 : 1, $properties);
     }
 }

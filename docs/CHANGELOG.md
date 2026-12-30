@@ -13,6 +13,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The package archive holds only what a host needs (`src/`, `docs/`, `composer.json`, `README.md`, `LICENSE`,
+  `CODE_OF_CONDUCT.md`): the `.gitattributes` list is complete. `docs/SECURITY.md` and `docs/CONTRIBUTING.md`, which
+  the README links to, now ship.
+- `CorrelationId` checks the format on `unserialize()` as well and throws `InvalidArgumentException` for anything else.
+  The serialized form is unchanged.
+
+### Documentation
+
+- `docs/USAGE.md`: a new example provider. A main request drops what an earlier one left behind, ending a unit twice is
+  harmless, the depth is limited; the package's tests run it. It also says where to begin and end each unit of work.
+- README and `docs/SECURITY.md`: trust rules for incoming ids (generate on a public edge, never unique and never proof,
+  filter by tenant first, not to third parties).
+- An id is not a safe file name, path segment, command argument or array key; the column that stores it needs a
+  case-sensitive (ASCII binary) collation.
+
 ## [0.1.1] - 2026-12-30
 
 ### Changed
