@@ -3,10 +3,19 @@
 ## Table of contents
 
 - [Unreleased](#unreleased)
+- [To 0.1.2](#to-012)
 - [To 0.1.1](#to-011)
 - [To 0.1.0](#to-010)
 
 ## Unreleased
+
+## To 0.1.2
+
+From **0.1.1**:
+
+```bash
+composer update nowo-tech/correlation-contract
+```
 
 From **0.1.1**: `composer update nowo-tech/correlation-contract`. No API change. Worth a look in your host application:
 
