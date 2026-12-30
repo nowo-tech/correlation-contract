@@ -9,7 +9,7 @@ queue or trace work (an audit trail, an HTTP log, a task board) all tag what the
 search finds everything a single request caused, across HTTP, Messenger and the console. **No dependencies beyond
 PHP**; the optional Messenger stamp needs `symfony/messenger`.
 
-![FrankenPHP friendly](docs/images/frankenphp-friendly.png)
+![FrankenPHP Friendly Worker Mode](docs/images/frankenphp-friendly.png)
 
 This package is **FrankenPHP worker mode friendly**.
 
@@ -35,7 +35,8 @@ PHP 8.2–8.6. For `Messenger\CorrelationIdStamp` also `symfony/messenger` ^7.4 
 `CorrelationId` is an immutable value object: **1 to 64 characters out of `A-Z a-z 0-9 . _ : -`**
 (`CorrelationId::PATTERN`). A W3C trace id (32 lowercase hex), a UUID and a ULID all fit; the value is kept exactly
 as given and compared case-sensitively. The format excludes spaces, control characters and anything that could break
-a header, a log line or a URL.
+a header or a log line. It is not a safe name: `.`, `..`, `-rf` and `123` are valid ids, so never use one as a file
+name, a URL path segment, a command argument or an array key.
 
 ```php
 use Nowo\CorrelationContract\CorrelationId;
@@ -57,12 +58,20 @@ $id->toString(); (string) $id; $id->equals($other);
 `00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`. Its 32-hex **trace-id** identifies the whole distributed
 trace, so it becomes the correlation id: `CorrelationId::tryFromTraceparent($header)` returns it, or null for an
 invalid header (version `ff`, extra fields on version 00, an all-zero trace-id or parent-id, uppercase hex). The
-recommended order at the edge is: a valid `X-Correlation-Id`, else the trace-id of a valid `traceparent`, else
-`generate()`. Ids from `generate()` have the trace-id shape, so a host can also start a traceparent from them; it
+recommended order **for a request from a trusted proxy or service** is: a valid `X-Correlation-Id`, else the trace-id of
+a valid `traceparent`, else `generate()`. For any other request: `generate()`. Ids from `generate()` have the trace-id shape, so a host can also start a traceparent from them; it
 never builds a traceparent from an id that is not 32 hex.
 
-Incoming ids are untrusted: always parse them with `tryFromString()` / `tryFromTraceparent()` and fall back to a new
-id; never echo an invalid value back.
+**Trust rules.** A well-formed id says nothing about who sent it: whoever sees an id can send it again.
+
+1. On a public edge, generate the id. Accept an incoming one only from a trusted proxy or service, or store it
+   separately.
+2. Never treat an id as unique or as proof of anything.
+3. Always filter by tenant first, then by id.
+4. Do not send it to third parties unless you want them to have it.
+
+Always parse incoming ids with `tryFromString()` / `tryFromTraceparent()` and fall back to a new id; never echo an
+invalid value back. See [SECURITY.md](docs/SECURITY.md#trust-rules).
 
 ## The provider and worker-mode rules
 
@@ -79,9 +88,16 @@ units of work. An implementation must:
 
 1. set the id when a request, message or command starts and **clear it when it ends**, including on failure (a
    terminate / handled / failed listener plus a reset hook such as Symfony's `kernel.reset`): no id may leak into
-   the next request or message;
-2. restore the outer id when a nested unit of work (a message handled synchronously during a request) ends;
-3. not store the id `currentOrGenerate()` creates outside any unit of work.
+   the next request or message. An end can be lost and the kernel may never be reset, so the start of a main request
+   also drops whatever is still open, and the depth is limited;
+2. end each unit of work exactly once, at its very end (terminate, or a `finally`), not on the exception;
+3. restore the outer id when a nested unit of work (a message handled synchronously during a request) ends;
+4. not store the id `currentOrGenerate()` creates outside any unit of work.
+
+One instance follows one unit of work at a time: this is not for runtimes that interleave requests in one process
+(fibers, coroutines), where each request needs its own instance.
+
+[USAGE.md](docs/USAGE.md#implementing-the-provider) has a provider to start from, run by this package's tests.
 
 Consumers must not keep the returned id in their own properties: ask the provider every time.
 
@@ -141,7 +157,8 @@ final readonly class AuditRecorder
 ```
 
 In a Symfony bundle, register `NullCorrelationIdProvider` as the default service for the interface alias and let the
-host override the alias. Store the id as a nullable `VARCHAR(64)` column.
+host override the alias. Store the id as a nullable `VARCHAR(64)` column with an ASCII binary collation (`ascii_bin` on
+MySQL / MariaDB): ids are case-sensitive, those databases' default collations are not.
 
 ## Backward-compatibility promise
 
@@ -179,6 +196,7 @@ the format, the header names, the interface signatures, the constructor paramete
 
 - [PSR evaluation (REQ-CS-007)](docs/PSR.md)
 - [Branching](docs/BRANCHING.md)
+- [GitHub Actions CI requirements](docs/GITHUB_CI.md)
 
 ## Tests and coverage
 

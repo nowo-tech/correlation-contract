@@ -17,6 +17,10 @@ namespace Nowo\CorrelationContract;
  *   while handling the next one: an implementation that keeps the current id in a property sets it when the unit of
  *   work starts and clears it when it ends (for example in a terminate / message-handled / message-failed listener and
  *   in a reset hook such as Symfony's `kernel.reset`), including when the unit of work fails.
+ * - An end can be lost (an aborted request) and the kernel may never be reset: the start of a main request, received
+ *   message or command drops whatever is still open, and the number of nested units is limited.
+ * - Each unit of work ends exactly once, at the very end (terminate, or a `finally`), not on the exception: the error
+ *   response is still part of it.
  * - A nested unit of work (a message handled synchronously inside a request) restores the outer id when it ends.
  * - {@see self::currentOrGenerate()} outside any unit of work must not store the generated id, or it would leak into
  *   the next one.

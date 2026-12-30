@@ -35,6 +35,7 @@ Messenger's PHP serializer, **Then** the decoded stamp holds the same values.
 
 - **FR-ID-001**: `CorrelationId` accepts 1–64 characters out of `[A-Za-z0-9._:-]`; `fromString()` throws
   `InvalidArgumentException`, `tryFromString()` returns null; `toString()`, `__toString()`, `equals()` (exact).
+  `unserialize()` applies the same check.
 - **FR-ID-002**: `generate()` returns 32 lowercase hex characters from `random_bytes(16)`.
 - **FR-ID-003**: `tryFromTraceparent()` returns the trace-id of a valid W3C traceparent (rejects version `ff`, extra
   fields on version 00, all-zero ids, uppercase), else null.
