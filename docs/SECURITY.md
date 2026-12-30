@@ -53,4 +53,4 @@ tests); `conflict: symfony/messenger <7.4`. Development tooling never ships: the
 | `composer audit` clean | ✅ (CI) |
 | No secrets / personal data in logs | ✅ (no logging; rejected values are not echoed) |
 | Cryptography, permissions, limits | ✅ (`random_bytes()` for generated ids; 64-character limit) |
-| REQ-SEC-004 AI audit recorded | ⏳ (before the first tag) |
+| REQ-SEC-004 AI audit recorded | ⏳ Pending: no audit result is recorded for 0.1.x yet |

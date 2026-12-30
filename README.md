@@ -9,9 +9,9 @@ queue or trace work (an audit trail, an HTTP log, a task board) all tag what the
 search finds everything a single request caused, across HTTP, Messenger and the console. **No dependencies beyond
 PHP**; the optional Messenger stamp needs `symfony/messenger`.
 
-![FrankenPHP friendly](docs/images/frankenphp-friendly.png)
+![FrankenPHP Friendly Worker Mode](docs/images/frankenphp-friendly.png)
 
-This package is **FrankenPHP worker mode friendly**.
+This bundle is **FrankenPHP worker mode friendly**.
 
 ## Who does what
 
@@ -179,6 +179,7 @@ the format, the header names, the interface signatures, the constructor paramete
 
 - [PSR evaluation (REQ-CS-007)](docs/PSR.md)
 - [Branching](docs/BRANCHING.md)
+- [GitHub Actions CI requirements](docs/GITHUB_CI.md)
 
 ## Tests and coverage
 
