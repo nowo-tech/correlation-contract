@@ -3,6 +3,8 @@
 **Feature Branch**: `feat/0.1.0-initial`
 **Created**: 2026-11-28
 **Status**: Implemented (0.1.0 release candidate)
+**Code inventory**: [`code-inventory.md`](code-inventory.md)  
+**Integrator specification**: [`docs/SPEC-DRIVEN-DEVELOPMENT.md`](../../docs/SPEC-DRIVEN-DEVELOPMENT.md) (integrator docs: [installation](../../docs/INSTALLATION.md), [configuration](../../docs/CONFIGURATION.md), [usage](../../docs/USAGE.md))  
 **Input**: Owner request: one correlation id per request, message or command, shared by several nowo-tech bundles
 (audit, HTTP log, task board) and implemented by the host's integration.
 
@@ -49,6 +51,17 @@ Messenger's PHP serializer, **Then** the decoded stamp holds the same values.
   `fromContext()`, `toContext()`; `symfony/messenger` only in `suggest` / `require-dev`.
 - **FR-FREE-001**: No file outside `src/Messenger/` imports anything but PHP and this package (tested).
 - **FR-WORKER-001**: No mutable state: PHPStan FrankenPHP classic + worker rulesets and Igor are clean.
+
+## Key entities
+
+- **`CorrelationId`**: the validated id.
+- **`CorrelationContext`**: the id with an optional causation id.
+- **`Messenger\CorrelationIdStamp`**: the same pair carried on a Messenger envelope.
+
+## Assumptions
+
+- The host application binds its own provider and resets it between requests, messages and commands.
+- `symfony/messenger` is installed only when the stamp is used.
 
 ## Success Criteria
 

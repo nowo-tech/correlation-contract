@@ -6,7 +6,7 @@ globs:
 alwaysApply: false
 ---
 
-- Target PHP `>=8.2 <8.6` (see `composer.json`). No runtime dependency beyond PHP: no Symfony, no PSR packages in `require`. `symfony/messenger` is `suggest` + `require-dev` only, and only `src/Messenger/` may name it.
+- Target PHP `>=8.2 <8.7` (see `composer.json`). No runtime dependency beyond PHP: no Symfony, no PSR packages in `require`. `symfony/messenger` is `suggest` + `require-dev` only, and only `src/Messenger/` may name it.
 - `src/` holds the public contract only: `CorrelationId`, `CorrelationIdProviderInterface`, `NullCorrelationIdProvider`, `CorrelationContext`, `Headers` and `Messenger\CorrelationIdStamp`. Adding or changing a public signature is a SemVer decision (README "Backward-compatibility promise").
 - Every PHP file starts with `declare(strict_types=1);`. Keep classes small, typed and immutable (readonly classes).
 - No mutable static state (FrankenPHP worker mode, kernel reset false): PHPStan FrankenPHP rulesets and `composer igor` must stay clean.
