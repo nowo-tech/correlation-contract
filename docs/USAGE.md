@@ -127,10 +127,10 @@ Where to call it (Symfony events named for illustration; the contract does not r
 
 | Moment | Call |
 |--------|------|
-| `kernel.request`, **main request only**, early | `$unit = $provider->beginMain($id)`; keep `$unit` in the request's attributes |
+| `kernel.request`, **main request only**, with a high priority | `$unit = $provider->beginMain($id)`; keep `$unit` in the request's attributes |
 | `kernel.response`, main request | send `$id->toString()` as `Headers::CORRELATION_ID` |
-| `kernel.terminate` | `$provider->end($unit)` |
-| A message taken from a transport, a command run from the shell | `beginMain()`, then `end()` in a `finally` |
+| `kernel.terminate` | `$provider->end($unit)`, if the request has a `$unit` |
+| A message taken from a transport (its envelope has a `ConsumedByWorkerStamp`), a command run from the shell | `beginMain()`, then `end()` in a `finally` |
 | A message handled synchronously, a command run by another one | `beginNested()`, then `end()` in a `finally` |
 | `kernel.reset`, where the kernel is reset | `$provider->reset()` |
 
@@ -139,7 +139,16 @@ Where to call it (Symfony events named for illustration; the contract does not r
   must not read the provider: give such work its own unit.
 - **Call `end()` exactly once per unit, at its very end**: at terminate, or in a `finally`. Do not call it on
   `kernel.exception`: the error response is still to be built, and its listeners would find no id.
-- **Keep a depth limit.** It bounds the memory of a worker whatever goes wrong.
+- **Register the request listener with a high priority**, so that what other listeners record already has the id. An
+  earlier listener can still answer or fail first, so check at terminate that `$unit` exists.
+- **Recognise a message from a transport by `ConsumedByWorkerStamp`**, not by `ReceivedStamp`: the `sync://` transport
+  adds `ReceivedStamp` too, and `beginMain()` there would drop the unit of the request around it.
+- **`messenger:consume` is itself a command:** the first message it takes replaces the command's unit, and between two
+  messages there is no current id.
+- **Keep a depth limit.** It bounds the memory of a worker whatever goes wrong. Past 32 open units the outermost one is
+  dropped first; the innermost, current one stays right.
+- **One unit of work at a time per instance.** Nested is fine, interleaved is not: in a runtime that switches between
+  requests inside one process (fibers, coroutines), one shared instance would mix their ids.
 
 ### Which id to begin with
 

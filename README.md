@@ -11,7 +11,7 @@ PHP**; the optional Messenger stamp needs `symfony/messenger`.
 
 ![FrankenPHP Friendly Worker Mode](docs/images/frankenphp-friendly.png)
 
-This bundle is **FrankenPHP worker mode friendly**.
+This package is **FrankenPHP worker mode friendly**.
 
 ## Who does what
 
@@ -93,6 +93,9 @@ units of work. An implementation must:
 2. end each unit of work exactly once, at its very end (terminate, or a `finally`), not on the exception;
 3. restore the outer id when a nested unit of work (a message handled synchronously during a request) ends;
 4. not store the id `currentOrGenerate()` creates outside any unit of work.
+
+One instance follows one unit of work at a time: this is not for runtimes that interleave requests in one process
+(fibers, coroutines), where each request needs its own instance.
 
 [USAGE.md](docs/USAGE.md#implementing-the-provider) has a provider to start from, run by this package's tests.
 
